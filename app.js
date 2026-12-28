@@ -152,7 +152,7 @@
   </svg>`;
   }
   function cardBackHTML(mini) {
-    return `<span class="cardback" aria-hidden="true">${cardBackSVG(mini)}</span>`;
+    return `<span class="cardback" aria-hidden="true"><img src="assets/cards/card-back.jpg" alt="" draggable="false"></span>`;
   }
 
   /* ================= 牌面（含占位兜底，绝不空白） ================= */
