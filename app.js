@@ -23,14 +23,14 @@
   function buildSky() {
     const field = $("#starfield");
     const desktop = window.innerWidth >= 768;
-    const count = desktop ? 190 : 120;
+    const count = desktop ? 110 : 64;
     let html = "";
     for (let i = 0; i < count; i++) {
       const gold = Math.random() < 0.22;
       const size = (0.6 + Math.random() * 2.1).toFixed(1);
       html += `<span class="star${gold ? " gold" : ""}" style="left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;width:${size}px;height:${size}px;animation-duration:${(2 + Math.random() * 4.5).toFixed(2)}s;animation-delay:${(-Math.random() * 5).toFixed(2)}s"></span>`;
     }
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < (desktop ? 14 : 9); i++) {
       const size = (6 + Math.random() * 9).toFixed(0);
       html += `<span class="spark" style="left:${(Math.random() * 98).toFixed(2)}%;top:${(Math.random() * 96).toFixed(2)}%;font-size:${size}px;animation-duration:${(2.4 + Math.random() * 3.6).toFixed(2)}s;animation-delay:${(-Math.random() * 4).toFixed(2)}s">✦</span>`;
     }
@@ -879,13 +879,18 @@
   function attachTilt(el) {
     if (!el || el._tilt) return; el._tilt = true;
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var raf = 0, lastE = null;
     el.addEventListener("pointermove", function (e) {
+      lastE = e;
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; var e = lastE; if (!e) return;
       var r = el.getBoundingClientRect();
       var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       el.classList.add("tilting");
       el.style.transform = "perspective(900px) rotateY(" + ((px - .5) * 16).toFixed(2) + "deg) rotateX(" + ((.5 - py) * 13).toFixed(2) + "deg) translateY(-4px) scale(1.02)";
       el.style.setProperty("--mx", (px * 100) + "%");
       el.style.setProperty("--my", (py * 100) + "%");
+      });
     });
     function reset() { el.classList.remove("tilting"); el.style.transform = ""; }
     el.addEventListener("pointerleave", reset);
@@ -909,6 +914,9 @@
     toast("往日的信已经收好了");
   });
 
+  document.addEventListener("visibilitychange", function () {
+    document.body.classList.toggle("paused", document.hidden);
+  });
   (function init() {
     buildSky();
     const now = new Date();
