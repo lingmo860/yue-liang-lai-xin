@@ -1,0 +1,35 @@
+name: Deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (decode card images and icons)
+        run: |
+          mkdir -p _site/assets/cards _site/icons
+          cp index.html styles.css app.js cards.js manifest.webmanifest sw.js _site/
+          for f in assets-b64/*.b64; do base64 -d "$f" > "_site/assets/cards/$(basename "$f" .b64).jpg"; done
+          for f in icons-b64/*.b64; do base64 -d "$f" > "_site/icons/$(basename "$f" .b64).png"; done
+          ls _site/assets/cards | wc -l
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
