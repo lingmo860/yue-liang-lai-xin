@@ -401,6 +401,7 @@
       <p class="draw-caption" id="daily-caption">${pick.card.name} · ${pick.reversed ? "逆位" : "正位"}</p>`;
     $("#draw-hint").textContent = "轻点牌面，翻开今天的信。";
     $("#draw-actions").innerHTML = "";
+    attachTilt($("#daily-card"));
     $("#daily-card").addEventListener("click", function () {
       if (state.dailyRevealed) return;
       state.dailyRevealed = true;
@@ -873,11 +874,31 @@
     try { localStorage.setItem("yueliang-install-dismissed", String(Date.now())); } catch (e) {}
   });
 
+
+  /* ================= 牌面 3D 倾斜（跟随手指/鼠标） ================= */
+  function attachTilt(el) {
+    if (!el || el._tilt) return; el._tilt = true;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.addEventListener("pointermove", function (e) {
+      var r = el.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.classList.add("tilting");
+      el.style.transform = "perspective(900px) rotateY(" + ((px - .5) * 16).toFixed(2) + "deg) rotateX(" + ((.5 - py) * 13).toFixed(2) + "deg) translateY(-4px) scale(1.02)";
+      el.style.setProperty("--mx", (px * 100) + "%");
+      el.style.setProperty("--my", (py * 100) + "%");
+    });
+    function reset() { el.classList.remove("tilting"); el.style.transform = ""; }
+    el.addEventListener("pointerleave", reset);
+    el.addEventListener("pointerup", reset);
+    el.addEventListener("pointercancel", reset);
+  }
+
   /* ================= 首页与初始化 ================= */
   $("#btn-about").addEventListener("click", () => { $("#about-modal").hidden = false; });
   $("#btn-home-daily").addEventListener("click", () => startMode("daily"));
   $("#btn-start").addEventListener("click", () => show("modes"));
   $("#home-big-card").innerHTML = cardBackHTML(false);
+  attachTilt($("#home-big-card"));
   $("#home-big-card").addEventListener("click", function () {
     dustAt(this, 24);
     setTimeout(() => startMode("daily"), 320);
