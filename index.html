@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>月亮来信 · 深夜塔罗</title>
+<meta name="description" content="月亮来信——为月亮与潜意识粉丝准备的塔罗抽牌应用。今日一牌、三张牌阵、带着问题抽，装到桌面随时打开。">
+<meta name="theme-color" content="#0b1026">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="月亮来信">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="stars stars-a"></div>
+  <div class="stars stars-b"></div>
+  <div class="moon-glow"></div>
+</div>
+
+<main id="app">
+  <!-- 首页 -->
+  <section class="view active" id="view-home">
+    <header class="home-head">
+      <div class="moon-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M68 12a38 38 0 1 0 20 62A30 30 0 0 1 68 12z" fill="none" stroke="#e8c97a" stroke-width="2.5"/><path d="M74 30l2.2 5.4L82 37l-5.8 1.6L74 44l-2.2-5.4L66 37l5.8-1.6z" fill="#e8c97a"/></svg>
+      </div>
+      <h1>月亮来信</h1>
+      <p class="subtitle">月亮与潜意识 · 深夜塔罗</p>
+      <p class="home-line">今晚的心事，交给月亮轻轻拆开。</p>
+    </header>
+
+    <nav class="entries">
+      <button class="entry glass" data-go="daily">
+        <span class="entry-icon">☾</span>
+        <span class="entry-text"><strong>今日一牌</strong><small>每天一张，属于今天的提醒</small></span>
+        <span class="entry-arrow">›</span>
+      </button>
+      <button class="entry glass" data-go="spread">
+        <span class="entry-icon">✦</span>
+        <span class="entry-text"><strong>三张牌阵</strong><small>过去 · 现在 · 未来，自己选三张</small></span>
+        <span class="entry-arrow">›</span>
+      </button>
+      <button class="entry glass" data-go="question">
+        <span class="entry-icon">♡</span>
+        <span class="entry-text"><strong>带着问题抽</strong><small>感情 / 事业 / 情绪 / 选择</small></span>
+        <span class="entry-arrow">›</span>
+      </button>
+    </nav>
+
+    <div class="home-foot">
+      <button class="ghost-btn" id="btn-install-home">装到桌面</button>
+      <button class="ghost-btn" data-go="history">历史记录</button>
+    </div>
+    <p class="fineprint">塔罗是自我探索的工具，不作医疗诊断，也不承诺结果。<br>愿你在牌里，看见自己。</p>
+  </section>
+
+  <!-- 今日一牌 -->
+  <section class="view" id="view-daily">
+    <div class="topbar"><button class="back" data-go="home">‹ 返回</button><h2>今日一牌</h2><span class="topbar-date" id="daily-date"></span></div>
+    <div id="daily-stage" class="stage"></div>
+    <div id="daily-result"></div>
+  </section>
+
+  <!-- 三张牌阵 -->
+  <section class="view" id="view-spread">
+    <div class="topbar"><button class="back" data-go="home">‹ 返回</button><h2>三张牌阵</h2><span></span></div>
+    <p class="hint" id="spread-hint">静下心，凭感觉选三张牌。第一张是过去，第二张是现在，第三张是未来。</p>
+    <div id="spread-fan" class="fan"></div>
+    <div id="spread-stage" class="stage-row"></div>
+    <div id="spread-result"></div>
+  </section>
+
+  <!-- 带着问题抽 -->
+  <section class="view" id="view-question">
+    <div class="topbar"><button class="back" data-go="home">‹ 返回</button><h2>带着问题抽</h2><span></span></div>
+    <div id="question-form">
+      <p class="hint">先选一个方向，再把问题写下来。写得越具体，牌越好接话。</p>
+      <div class="chips" id="q-cats">
+        <button class="chip selected" data-cat="感情">感情</button>
+        <button class="chip" data-cat="事业">事业</button>
+        <button class="chip" data-cat="情绪">情绪</button>
+        <button class="chip" data-cat="选择">选择</button>
+      </div>
+      <textarea id="q-text" rows="3" maxlength="120" placeholder="例如：这段关系，我还要不要主动联系他？"></textarea>
+      <div class="chips" id="q-count">
+        <button class="chip selected" data-count="1">抽一张</button>
+        <button class="chip" data-count="3">抽三张</button>
+      </div>
+      <button class="primary-btn" id="btn-ask">把问题交给月亮</button>
+    </div>
+    <div id="question-stage" class="stage-row"></div>
+    <div id="question-result"></div>
+  </section>
+
+  <!-- 历史记录 -->
+  <section class="view" id="view-history">
+    <div class="topbar"><button class="back" data-go="home">‹ 返回</button><h2>历史记录</h2><button class="back danger" id="btn-clear-history">清空</button></div>
+    <div id="history-list"></div>
+  </section>
+</main>
+
+<!-- 安装提示（抽完牌后温和出现） -->
+<div class="install-toast glass" id="install-toast" hidden>
+  <div class="toast-text"><strong>把月亮装进口袋</strong><small>装到桌面，明天直接抽今日一牌</small></div>
+  <button class="primary-btn small" id="btn-install-toast">装到桌面</button>
+  <button class="toast-close" id="btn-toast-close" aria-label="关闭">×</button>
+</div>
+
+<!-- 安装引导弹窗 -->
+<div class="modal-mask" id="install-modal" hidden>
+  <div class="modal glass">
+    <button class="modal-close" id="btn-modal-close" aria-label="关闭">×</button>
+    <h3>装到桌面</h3>
+    <div id="install-guide"></div>
+  </div>
+</div>
+
+<!-- 分享图弹窗 -->
+<div class="modal-mask" id="share-modal" hidden>
+  <div class="modal glass">
+    <button class="modal-close" id="btn-share-close" aria-label="关闭">×</button>
+    <h3>分享图</h3>
+    <p class="hint">长按图片保存到相册，或点下面按钮下载。</p>
+    <img id="share-img" alt="月亮来信分享图">
+    <a class="primary-btn" id="share-download" download="月亮来信.png">下载图片</a>
+  </div>
+</div>
+
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
