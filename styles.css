@@ -161,6 +161,8 @@ textarea::placeholder{color:#6d7396}
 .history-item .h-q{color:var(--ink-dim);font-size:13px;margin-top:4px}
 .empty{text-align:center;color:var(--ink-dim);padding:60px 0;line-height:2;font-weight:300}
 
+[hidden]{display:none!important}
+
 /* 安装提示与弹窗 */
 .install-toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;
   max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:14px 16px;

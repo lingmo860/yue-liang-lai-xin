@@ -4,7 +4,7 @@
    - HTML 用 network-first，保证能拿到新版本；离线时回退缓存
    - 牌面图运行时缓存（抽到的牌缓存后离线可见），不在 install 时预缓存全部 78 张
    - 升级时改 VERSION，激活时清理旧缓存 */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = "yueliang-shell-" + VERSION;
 const CARD_CACHE = "yueliang-cards-" + VERSION;
 const SHELL = [
